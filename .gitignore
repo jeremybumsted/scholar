@@ -38,6 +38,7 @@ scholar
 
 # Output of the go coverage tool
 *.out
+coverage.html
 
 # Dependency directories (uncomment the following line to ignore the vendor directory)
 # vendor/

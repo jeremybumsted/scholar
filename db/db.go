@@ -31,26 +31,27 @@ func New() (*DB, error) {
 		return nil, fmt.Errorf("failed to get home directory: %w", err)
 	}
 
-	scholarDir := filepath.Join(homeDir, ".scholar")
-	if err := os.MkdirAll(scholarDir, 0700); err != nil {
-		return nil, fmt.Errorf("failed to create scholar directory: %w", err)
+	dbPath := filepath.Join(homeDir, ".scholar", "data.db")
+	return NewWithPath(dbPath)
+}
+
+func NewWithPath(dbPath string) (*DB, error) {
+	dir := filepath.Dir(dbPath)
+	if err := os.MkdirAll(dir, 0700); err != nil {
+		return nil, fmt.Errorf("failed to create directory: %w", err)
 	}
 
-	// Open database
-	dbPath := filepath.Join(scholarDir, "data.db")
 	conn, err := sql.Open("sqlite3", dbPath)
 	if err != nil {
 		return nil, fmt.Errorf("failed to open database: %w", err)
 	}
 
-	// Test connection
 	if err := conn.Ping(); err != nil {
 		return nil, fmt.Errorf("failed to ping database: %w", err)
 	}
 
 	db := &DB{conn: conn}
 
-	// Initialize schema
 	if err := db.initSchema(); err != nil {
 		return nil, fmt.Errorf("failed to initialize schema: %w", err)
 	}

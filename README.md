@@ -1,8 +1,8 @@
 # Scholar
 
-A metadata indexing CLI for agent skills. Stores queryable front matter and references to actual context, enabling semantic search over locally-stored or remote content.
+A metadata indexing CLI for agent skills. Stores queryable Context Cards and references to actual context, enabling semantic search over locally-stored or remote content.
 
-**Use case**: Instead of storing full documents, store summaries with pointers to the actual content (Notion pages, files, task IDs, URLs, etc.). Agent skills can search Scholar to find relevant front matter, then fetch the full context via the reference.
+**Use case**: Instead of storing full documents, store summaries with pointers to the actual content (Notion pages, files, task IDs, URLs, etc.). Agent skills can search Scholar to find relevant Context Cards, then fetch the full context via the reference.
 
 ## Prerequisites
 
@@ -12,7 +12,7 @@ A metadata indexing CLI for agent skills. Stores queryable front matter and refe
 
 ## Usage
 
-### Store Front Matter
+### Store Context Cards
 
 Store a summary and reference to the actual content:
 
@@ -33,19 +33,19 @@ Supports any reference format:
 
 Returns the UUID of the stored entry.
 
-### Get Front Matter and Reference
+### Get Context Cards and Reference
 
-Retrieve stored front matter and reference by ID:
+Retrieve stored Context Cards and reference by ID:
 
 ```bash
 ./scholar get <id>
 ```
 
-Returns JSON with front matter, reference, tags, and metadata. Agent skill uses reference to fetch actual content.
+Returns JSON with Context Card, reference, tags, and metadata. Agent skill uses reference to fetch actual content.
 
 ### Search
 
-Search for similar front matter using semantic similarity:
+Search for similar Context Cards using semantic similarity:
 
 ```bash
 ./scholar search "your query"
@@ -69,7 +69,7 @@ Returns top N results ranked by cosine similarity, including references.
 Data in `~/.scholar/data.db`:
 
 - `id`: UUID primary key
-- `context`: Front matter/summary (queryable)
+- `context`: Context Card/summary (queryable)
 - `reference`: Pointer to actual content
 - `embedding`: Vector embedding as JSON array
 - `tags`: Associated tags as JSON array

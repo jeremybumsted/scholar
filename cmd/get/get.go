@@ -7,8 +7,16 @@ import (
 	"github.com/jeremybumsted/scholar/db"
 )
 
+type DataReader interface {
+	Get(id string) (*db.Entry, error)
+	Close() error
+}
+
 type GetCmd struct {
 	ID string `arg:"" help:"ID of the context entry to get"`
+
+	// Dependencies (injected for testing, defaults used in production)
+	DB DataReader `kong:"-"`
 }
 
 func (c *GetCmd) Run() error {
@@ -17,11 +25,15 @@ func (c *GetCmd) Run() error {
 	}
 
 	// Initialize database
-	database, err := db.New()
-	if err != nil {
-		return fmt.Errorf("failed to initialize database: %w", err)
+	database := c.DB
+	if database == nil {
+		d, err := db.New()
+		if err != nil {
+			return fmt.Errorf("failed to initialize database: %w", err)
+		}
+		defer d.Close()
+		database = d
 	}
-	defer database.Close()
 
 	// Retrieve entry
 	entry, err := database.Get(c.ID)

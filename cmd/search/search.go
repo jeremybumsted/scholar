@@ -19,9 +19,22 @@ type SearchResult struct {
 	Similarity float32  `json:"similarity"`
 }
 
+type EmbeddingGenerator interface {
+	Generate(text string) ([]float32, error)
+}
+
+type DataLister interface {
+	All() ([]db.Entry, error)
+	Close() error
+}
+
 type SearchCmd struct {
 	Query string `arg:"" help:"Query to search for"`
 	Limit int    `short:"l" default:"9" help:"Maximum number of results to return"`
+
+	// Dependencies (injected for testing, defaults used in production)
+	DB       DataLister         `kong:"-"`
+	Embedder EmbeddingGenerator `kong:"-"`
 }
 
 func (c *SearchCmd) Run() error {
@@ -34,15 +47,22 @@ func (c *SearchCmd) Run() error {
 	}
 
 	// Initialize database
-	database, err := db.New()
-	if err != nil {
-		return fmt.Errorf("failed to initialize database: %w", err)
+	database := c.DB
+	if database == nil {
+		d, err := db.New()
+		if err != nil {
+			return fmt.Errorf("failed to initialize database: %w", err)
+		}
+		defer d.Close()
+		database = d
 	}
-	defer database.Close()
 
 	// Generate embedding for query
-	embeddingClient := embeddings.New("", "")
-	queryEmbedding, err := embeddingClient.Generate(c.Query)
+	embedder := c.Embedder
+	if embedder == nil {
+		embedder = embeddings.New("", "")
+	}
+	queryEmbedding, err := embedder.Generate(c.Query)
 	if err != nil {
 		return fmt.Errorf("failed to generate query embedding: %w", err)
 	}

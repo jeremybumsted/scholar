@@ -1,0 +1,32 @@
+# Buildkite pipeline for Scholar
+#
+# Uses go-sqlite3 which requires CGO (C compiler). The official golang
+# Docker image (Debian-based) includes gcc, satisfying this requirement.
+
+steps:
+  - label: ":go: Build"
+    command: "go build -v ./..."
+    plugins:
+      - docker#v5.12.0:
+          image: "golang:1.25.3"
+          environment:
+            - "CGO_ENABLED=1"
+
+  - label: ":test_tube: Test"
+    command: |
+      apt-get update -qq && apt-get install -y -qq bc > /dev/null
+
+      curl -fsSL https://mise.run | sh
+      export PATH="$$HOME/.local/bin:$$PATH"
+
+      mise install
+      mise run test:coverage:check
+    plugins:
+      - docker#v5.12.0:
+          image: "golang:1.25.3"
+          environment:
+            - "CGO_ENABLED=1"
+          propagate-environment: true
+    artifact_paths:
+      - "coverage.out"
+      - "coverage.html"

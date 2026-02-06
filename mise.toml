@@ -1,0 +1,32 @@
+[tools]
+go = "1.25.3"
+
+[tasks.test]
+description = "Run all tests with gotestsum"
+run = "gotestsum ./..."
+
+[tasks."test:verbose"]
+description = "Run tests with verbose testdox output"
+run = "gotestsum --format testdox ./..."
+
+# Coverage targets library packages (excludes main.go CLI entry point)
+[tasks."test:coverage"]
+description = "Run tests with coverage report"
+run = """
+gotestsum -- -coverprofile=coverage.out -covermode=atomic ./db/... ./embeddings/... ./cmd/...
+go tool cover -func=coverage.out
+go tool cover -html=coverage.out -o coverage.html
+"""
+
+[tasks."test:coverage:check"]
+description = "Run tests and fail if coverage is below 80%"
+run = """
+gotestsum -- -coverprofile=coverage.out -covermode=atomic ./db/... ./embeddings/... ./cmd/...
+go tool cover -func=coverage.out
+COVERAGE=$(go tool cover -func=coverage.out | grep total | awk '{print $3}' | tr -d '%')
+echo "Total coverage: ${COVERAGE}%"
+if [ $(echo "${COVERAGE} < 80.0" | bc) -eq 1 ]; then
+  echo "FAIL: Coverage ${COVERAGE}% is below 80% threshold"
+  exit 1
+fi
+"""
